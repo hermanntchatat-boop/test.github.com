@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestion des absences - Accueil</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            /*background: linear-gradient(135deg, #66eae3 0%, #7af6ff 100%);*/
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        header {
+            background: linear-gradient(135deg, #91d3f1 25%,#29d7e4 25%, #21aae0 50%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .stats-container {
+            display: flex;
+            justify-content: space-around;
+            margin-top: 20px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .stat-card {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 15px 25px;
+            border-radius: 10px;
+            backdrop-filter: blur(5px);
+            min-width: 150px;
+        }
+
+        .stat-card h3 {
+            font-size: 1.1em;
+            margin-bottom: 5px;
+        }
+
+        .stat-card p {
+            font-size: 2em;
+            font-weight: bold;
+        }
+
+        nav {
+            background: #f8f9fa;
+            padding: 15px 30px;
+            border-bottom: 1px solid #dee2e6;
+        }
+
+        nav ul {
+            list-style: none;
+            display: flex;
+            gap: 30px;
+            flex-wrap: wrap;
+        }
+
+        nav a {
+            text-decoration: none;
+            color: #495057;
+            font-weight: 500;
+            padding: 5px 10px;
+            border-radius: 5px;
+            transition: all 0.3s;
+        }
+
+        nav a:hover, nav a.active {
+            background: #58d4d8;
+            color: white;
+        }
+
+        main {
+            padding: 30px;
+        }
+
+        .filters {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            align-items: flex-end;
+        }
+
+        .filter-group {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .filter-group label {
+            display: block;
+            margin-bottom: 5px;
+            color: #495057;
+            font-weight: 500;
+        }
+
+        .filter-group input, .filter-group select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ced4da;
+            border-radius: 5px;
+            font-size: 1em;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            font-size: 1em;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 500;
+        }
+
+        .btn-primary {
+            background: #49c5db;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #3fa7b5;
+        }
+
+        .btn-success {
+            background: #28a745;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #218838;
+        }
+
+        .btn-danger {
+            background: #dc3545;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #c82333;
+        }
+
+        .table-container {
+            overflow-x: auto;
+        }
+        
+        /*table*/
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            background: #f8f9fa;
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+            color: #495057;
+            border-bottom: 2px solid #dee2e6;
+        }
+
+        td {
+            padding: 15px;
+            border-bottom: 1px solid #dee2e6;
+        }
+
+        tr:hover {
+            background: #f8f9fa;
+        }
+
+        .status-present {
+            color: #28a745;
+            font-weight: 600;
+        }
+
+        .status-absent {
+            color: #dc3545;
+            font-weight: 600;
+        }
+
+        .status-late {
+            color: #ffc107;
+            font-weight: 600;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .action-btn {
+            padding: 5px 10px;
+            border: none;
+            border-radius: 3px;
+            cursor: pointer;
+            font-size: 0.9em;
+            transition: all 0.3s;
+        }
+
+        .action-btn.edit {
+            background: #ffc107;
+            color: #000;
+        }
+
+        .action-btn.delete {
+            background: #dc3545;
+            color: white;
+        }
+
+        .action-btn:hover {
+            opacity: 0.8;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            width: 90%;
+            max-width: 500px;
+            position: relative;
+        }
+
+        .close {
+            position: absolute;
+            right: 20px;
+            top: 15px;
+            font-size: 24px;
+            cursor: pointer;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+        }
+
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ced4da;
+            border-radius: 5px;
+        }
+
+        footer {
+            background: #f8f9fa;
+            padding: 20px;
+            text-align: center;
+            color: #6c757d;
+            border-top: 1px solid #dee2e6;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Gestion des Absences</h1>
+            <p>Système de suivi des heures d'absence des élèves</p>
+            <div class="stats-container" id="stats">
+                <div class="stat-card">
+                    <h3>Total élèves</h3>
+                    <p id="totalStudents">0</p>
+                </div>
+                <div class="stat-card">
+                    <h3>Absences aujourd'hui</h3>
+                    <p id="todayAbsences">0</p>
+                </div>
+                <div class="stat-card">
+                    <h3>Retards aujourd'hui</h3>
+                    <p id="todayLate">0</p>
+                </div>
+                <div class="stat-card">
+                    <h3>Total heures absences</h3>
+                    <p id="totalHours">0h</p>
+                </div>
+            </div>
+        </header>
+
+       <!-- <nav>
+            <ul>
+                <li><a href="index.html" class="active">Accueil</a></li>
+                <li><a href="eleve.html">Élèves</a></li>
+                <li><a href="classe.html">Classes</a></li>
+                <li><a href="abs.html">Absences</a></li>
+                <li><a href="stat.html">Statistiques</a></li>
+            </ul>
+        </nav>-->
+
+        <main>
+            <div class="filters">
+                <div class="filter-group">
+                    <label for="dateFilter">Date</label>
+                    <input type="date" id="dateFilter" value="2024-01-15">
+                </div>
+                <div class="filter-group">
+                    <label for="classFilter">Classe</label>
+                    <select id="classFilter">
+                        <option value="all">Toutes les classes</option>
+                        <option value="6A">6ème M1</option>
+                        <option value="6B">6ème M2</option>
+                        <option value="5A">5ème M1</option>
+                        <option value="5B">5ème M2</option>
+                        <option value="4A">4ème M5</option>
+                        <option value="4B">2nde A</option>
+                        <option value="3A">PTI</option>
+                        <option value="3B">TTI</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label for="statusFilter">Statut</label>
+                    <select id="statusFilter">
+                        <option value="all">Tous</option>
+                        <option value="present">Présent</option>
+                        <option value="absent">Absent</option>
+                        <option value="late">En retard</option>
+                    </select>
+                </div>
+                <button class="btn btn-primary" onclick="applyFilters()">Appliquer les filtres</button>
+                <button class="btn btn-success" onclick="openAddModal()">➕ Nouvelle éléve</button>
+            </div>
+
+            <div class="table-container">
+                <table id="absenceTable">
+                    <thead>
+                        <tr>
+                            <th>Élève</th>
+                            <th>Classe</th>
+                            <th>Date</th>
+                            <th>Heure début</th>
+                            <th>Heure fin</th>
+                            <th>Durée</th>
+                            <th>Statut</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableBody">
+                        <!-- Les données seront insérées ici par JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+        </main>
+
+        <footer>
+            <p>&copy; 2024 - Gestion des absences - Tous droits réservés</p>
+        </footer>
+    </div>
+
+    <!-- Modal pour ajouter/modifier une absence -->
+    <div id="absenceModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal()">&times;</span>
+            <h2 id="modalTitle">Ajouter une absence</h2>
+            <form id="absenceForm" onsubmit="saveAbsence(event)">
+                <input type="hidden" id="absenceId">
+                
+                <div class="form-group">
+                    <label for="studentName">Nom de l'élève</label>
+                    <input type="text" id="studentName" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="studentClass">Classe</label>
+                    <select id="studentClass" required>
+                        <option value="">Sélectionner une classe</option>
+                        <option value="6A">6ème M1</option>
+                        <option value="6B">6ème M2</option>
+                        <option value="5A">5ème M1</option>
+                        <option value="5B">5ème M2</option>
+                        <option value="4A">4ème M5</option>
+                        <option value="4B">2nde A</option>
+                        <option value="3A">PTI</option>
+                        <option value="3B">TTI</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="absenceDate">Date</label>
+                    <input type="date" id="absenceDate" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="startTime">Heure de début</label>
+                    <input type="time" id="startTime" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="endTime">Heure de fin</label>
+                    <input type="time" id="endTime" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="status">Statut</label>
+                    <select id="status" required>
+                        <option value="absent">Absent</option>
+                        <option value="late">En retard</option>
+                        <option value="present">Présent</option>
+                    </select>
+                </div>
+
+                <button type="submit" class="btn btn-primary">Enregistrer</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Données simulées
+        let absences = [
+            {
+                id: 1,
+                studentName: "Eric tchatat",
+                studentClass: "TTi",
+                date: "2024-01-15",
+                startTime: "08:00",
+                endTime: "12:00",
+                status: "absent"
+            },
+            {
+                id: 2,
+                studentName: "GUY Martin",
+                studentClass: "5eme M1",
+                date: "2024-01-15",
+                startTime: "08:30",
+                endTime: "09:30",
+                status: "late"
+            },
+            {
+                id: 3,
+                studentName: "TETE Durand",
+                studentClass: "2nde A",
+                date: "2024-01-15",
+                startTime: "14:00",
+                endTime: "15:00",
+                status: "absent"
+            },
+            {
+                id: 4,
+                studentName: "Sophie ANGE",
+                studentClass: "3M2",
+                date: "2024-01-14",
+                startTime: "09:00",
+                endTime: "12:00",
+                status: "present"
+            },
+            {
+                id: 5,
+                studentName: "Lucas GLENN",
+                studentClass: "6M5",
+                date: "2024-01-14",
+                startTime: "10:00",
+                endTime: "11:00",
+                status: "late"
+            },
+            {
+                id: 6,
+                studentName: "ignace tchatat",
+                studentClass: "TTi",
+                date: "2024-01-15",
+                startTime: "08:00",
+                endTime: "12:00",
+                status: "absent"
+            }
+        ];
+
+        // Afficher les données
+        function displayAbsences() {
+            const tbody = document.getElementById('tableBody');
+            const classFilter = document.getElementById('classFilter').value;
+            const statusFilter = document.getElementById('statusFilter').value;
+            const dateFilter = document.getElementById('dateFilter').value;
+
+            let filteredAbsences = absences;
+
+            // Application des filtres
+            if (classFilter !== 'all') {
+                filteredAbsences = filteredAbsences.filter(a => a.studentClass === classFilter);
+            }
+
+            if (statusFilter !== 'all') {
+                filteredAbsences = filteredAbsences.filter(a => a.status === statusFilter);
+            }
+
+            if (dateFilter) {
+                filteredAbsences = filteredAbsences.filter(a => a.date === dateFilter);
+            }
+
+            
+            filteredAbsences = filteredAbsences.map(absence => {
+                const start = new Date(`2000-01-01T${absence.startTime}`);
+                const end = new Date(`2000-01-01T${absence.endTime}`);
+                const diffHours = (end - start) / (1000 * 60 * 60);
+                absence.duration = diffHours > 0 ? diffHours.toFixed(1) : 0;
+                return absence;
+            });
+
+            
+            tbody.innerHTML = filteredAbsences.map(absence => `
+                <tr>
+                    <td>${absence.studentName}</td>
+                    <td>${absence.studentClass}</td>
+                    <td>${formatDate(absence.date)}</td>
+                    <td>${absence.startTime}</td>
+                    <td>${absence.endTime}</td>
+                    <td>${absence.duration}h</td>
+                    <td class="status-${absence.status}">${getStatusText(absence.status)}</td>
+                    <td class="action-buttons">
+                        <button class="action-btn edit" onclick="editAbsence(${absence.id})">Modifier</button>
+                        <button class="action-btn delete" onclick="deleteAbsence(${absence.id})">Supprimer</button>
+                    </td>
+                </tr>
+            `).join('');
+
+            updateStats();
+        }
+
+        // Mettre à jour les statistiques
+        function updateStats() {
+            const today = document.getElementById('dateFilter').value;
+            const todayAbsences = absences.filter(a => a.date === today && a.status === 'absent').length;
+            const todayLate = absences.filter(a => a.date === today && a.status === 'late').length;
+            
+            // Calcul du total des élèves uniques
+            const uniqueStudents = new Set(absences.map(a => a.studentName)).size;
+            
+            // Calcul du total des heures d'absence
+            const totalHours = absences.reduce((total, absence) => {
+                if (absence.status !== 'present') {
+                    const start = new Date(`2000-01-01T${absence.startTime}`);
+                    const end = new Date(`2000-01-01T${absence.endTime}`);
+                    const diffHours = (end - start) / (1000 * 60 * 60);
+                    return total + (diffHours > 0 ? diffHours : 0);
+                }
+                return total;
+            }, 0);
+
+            document.getElementById('totalStudents').textContent = uniqueStudents;
+            document.getElementById('todayAbsences').textContent = todayAbsences;
+            document.getElementById('todayLate').textContent = todayLate;
+            document.getElementById('totalHours').textContent = Math.round(totalHours) + 'h';
+        }
+
+        // Formater la date
+        function formatDate(dateStr) {
+            const date = new Date(dateStr);
+            return date.toLocaleDateString('fr-FR');
+        }
+
+        // Obtenir le texte du statut
+        function getStatusText(status) {
+            const statusMap = {
+                'present': 'Présent',
+                'absent': 'Absent',
+                'late': 'En retard'
+            };
+            return statusMap[status] || status;
+        }
+
+        // Ouvrir le modal d'ajout
+        function openAddModal() {
+            document.getElementById('modalTitle').textContent = 'Ajouter une absence';
+            document.getElementById('absenceForm').reset();
+            document.getElementById('absenceId').value = '';
+            document.getElementById('absenceModal').style.display = 'flex';
+        }
+
+        // Fermer le modal
+        function closeModal() {
+            document.getElementById('absenceModal').style.display = 'none';
+        }
+
+        // Sauvegarder une absence
+        function saveAbsence(event) {
+            event.preventDefault();
+
+            const absenceData = {
+                id: document.getElementById('absenceId').value || Date.now(),
+                studentName: document.getElementById('studentName').value,
+                studentClass: document.getElementById('studentClass').value,
+                date: document.getElementById('absenceDate').value,
+                startTime: document.getElementById('startTime').value,
+                endTime: document.getElementById('endTime').value,
+                status: document.getElementById('status').value
+            };
+
+            if (document.getElementById('absenceId').value) {
+                // Modification
+                const index = absences.findIndex(a => a.id == absenceData.id);
+                absences[index] = absenceData;
+            } else {
+                // Ajout
+                absences.push(absenceData);
+            }
+
+            closeModal();
+            displayAbsences();
+        }
+
+        // Modifier une absence
+        function editAbsence(id) {
+            const absence = absences.find(a => a.id === id);
+            if (absence) {
+                document.getElementById('modalTitle').textContent = 'Modifier une absence';
+                document.getElementById('absenceId').value = absence.id;
+                document.getElementById('studentName').value = absence.studentName;
+                document.getElementById('studentClass').value = absence.studentClass;
+                document.getElementById('absenceDate').value = absence.date;
+                document.getElementById('startTime').value = absence.startTime;
+                document.getElementById('endTime').value = absence.endTime;
+                document.getElementById('status').value = absence.status;
+                document.getElementById('absenceModal').style.display = 'flex';
+            }
+        }
+
+        // Supprimer une absence
+        function deleteAbsence(id) {
+            if (confirm('Êtes-vous sûr de vouloir supprimer cette absence ?')) {
+                absences = absences.filter(a => a.id !== id);
+                displayAbsences();
+            }
+        }
+
+        // Appliquer les filtres
+        function applyFilters() {
+            displayAbsences();
+    }
+
+        // Initialisation
+        document.addEventListener('DOMContentLoaded', () => {
+            displayAbsences();
+
+            // Fermer le modal en cliquant en dehors
+            window.onclick = function(event) {
+                const modal = document.getElementById('absenceModal');
+                if (event.target === modal) {
+                    closeModal();
+                }
+            }
+        });
+    </script>
+</body>
+</html>
